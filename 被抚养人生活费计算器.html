@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>被扶养人生活费计算器</title>
+<style>
+  :root{
+    --blue-50:#f2f7ff;
+    --blue-100:#e3efff;
+    --blue-200:#c7dfff;
+    --blue-300:#9cc5ff;
+    --blue-400:#6aa8ff;
+    --blue-500:#3d8bfd;
+    --blue-600:#2570e6;
+    --ink-900:#0f1e33;
+    --ink-700:#2a3e57;
+    --ink-500:#5d728d;
+    --ink-300:#9aaabf;
+    --white:#ffffff;
+    --glass: rgba(255,255,255,.58);
+    --glass-strong: rgba(255,255,255,.82);
+    --glass-border: rgba(255,255,255,.75);
+    --shadow-lg: 0 24px 60px -20px rgba(23, 61, 120, .22);
+    --shadow-md: 0 12px 32px -12px rgba(23, 61, 120, .18);
+    --shadow-sm: 0 4px 14px -6px rgba(23, 61, 120, .16);
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --danger:#d94a4a;
+    --font: "SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ min-height:100%; }
+  body{
+    font-family:var(--font);
+    color:var(--ink-900);
+    background:
+      radial-gradient(1100px 700px at 10% -10%, #dceaff 0%, transparent 55%),
+      radial-gradient(900px 600px at 100% 0%, #eaf3ff 0%, transparent 50%),
+      linear-gradient(160deg, #f7fbff 0%, #edf5ff 38%, #f4f9ff 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+    padding: 28px 18px 60px;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:-20%;
+    background:
+      radial-gradient(600px 400px at 20% 30%, rgba(106,168,255,.16), transparent 70%),
+      radial-gradient(500px 500px at 80% 70%, rgba(199,223,255,.22), transparent 70%);
+    filter: blur(60px);
+    z-index:-1;
+    animation: auroraShift 18s ease-in-out infinite alternate;
+  }
+  @keyframes auroraShift{
+    0%{ transform: translate3d(-1%, -1%, 0) scale(1); }
+    100%{ transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+  }
+
+  .shell{ max-width:1180px; margin:0 auto; }
+
+  /* ---------- 顶部 ---------- */
+  .hero{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:20px;
+    flex-wrap:wrap;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+  .hero-left h1{
+    font-size: clamp(24px, 3.4vw, 34px);
+    letter-spacing:-.03em;
+    font-weight: 700;
+    color: var(--ink-900);
+    display:flex; align-items:center; gap:12px;
+    flex-wrap:wrap;
+  }
+  .brand-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(61,139,253,.1);
+    border: 1px solid rgba(61,139,253,.18);
+    font-size: 12px; font-weight:600;
+    color: var(--blue-600);
+    letter-spacing:.02em;
+  }
+  .brand-badge svg{ width:14px; height:14px; }
+
+  /* ---------- 法律说明 ---------- */
+  .legal-card{
+    width:100%;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: var(--shadow-md);
+    padding: 22px 26px 24px;
+    margin-bottom: 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .legal-card::after{
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(120deg, rgba(255,255,255,.45) 0%, transparent 30%, transparent 70%, rgba(255,255,255,.2) 100%);
+    pointer-events:none;
+    border-radius: inherit;
+  }
+  .legal-head{
+    display:flex; align-items:center; gap:8px;
+    font-size: 12px; font-weight:700;
+    letter-spacing:.08em;
+    color: var(--blue-600);
+    text-transform:uppercase;
+    margin-bottom: 10px;
+  }
+  .legal-head svg{ width:15px; height:15px; }
+  .legal-text{
+    font-size: 14px;
+    line-height: 2;
+    color: var(--ink-700);
+    text-align: justify;
+    position:relative;
+    z-index:1;
+  }
+  .legal-text .hl{
+    font-weight: 700;
+    color: var(--blue-600);
+    background: linear-gradient(180deg, transparent 64%, rgba(61,139,253,.18) 64%);
+    padding: 0 1px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .legal-text .law-name{
+    font-weight: 650;
+    color: var(--ink-900);
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn{
+    border:none; cursor:pointer;
+    font-family:var(--font);
+    font-weight:600;
+    border-radius: 999px;
+    transition: all .22s ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    white-space:nowrap;
+    user-select:none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active{ transform: scale(.97); }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--blue-400), var(--blue-600));
+    color:#fff;
+    padding: 12px 26px;
+    font-size: 14.5px;
+    box-shadow: 0 12px 26px -8px rgba(37,112,230,.45);
+  }
+  .btn-primary:hover{ box-shadow: 0 16px 34px -8px rgba(37,112,230,.55); transform: translateY(-1px); }
+  .btn-subtle{
+    background: rgba(61,139,253,.08);
+    color: var(--blue-600);
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+  }
+  .btn-subtle:hover{ background: rgba(61,139,253,.14); }
+  .btn-danger-soft{
+    background: rgba(255, 99, 99, .08);
+    color: var(--danger);
+    padding: 7px 12px;
+    font-size: 12.5px;
+    border-radius: 999px;
+  }
+  .btn-danger-soft:hover{ background: rgba(255, 99, 99, .14); }
+
+  /* ---------- 卡片 ---------- */
+  .card{
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: var(--shadow-lg);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::after{
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(120deg, rgba(255,255,255,.5) 0%, transparent 30%, transparent 70%, rgba(255,255,255,.25) 100%);
+    pointer-events:none;
+    border-radius: inherit;
+  }
+
+  /* ---------- 栅格 ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(340px, .95fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+  @media (max-width: 960px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- 表单区 ---------- */
+  .form-card{ padding: 26px 24px 28px; }
+  @media (min-width: 640px){ .form-card{ padding: 30px 32px 32px; } }
+
+  .section-label{
+    display:flex; align-items:center; gap:8px;
+    font-size: 12.5px; font-weight:700;
+    letter-spacing:.08em;
+    color: var(--ink-500);
+    text-transform:uppercase;
+    margin-bottom: 14px;
+  }
+  .section-label span.dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--blue-500);
+    box-shadow: 0 0 0 4px rgba(61,139,253,.14);
+  }
+
+  .field-grid{
+    display:grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1.06fr) minmax(0, 0.95fr);
+    gap: 16px;
+  }
+  @media (max-width: 720px){
+    .field-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .field-grid > .field:first-child{ grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px){
+    .field-grid{ grid-template-columns: 1fr; }
+    .field-grid > .field:first-child{ grid-column: auto; }
+  }
+
+  .field{ display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .field label{
+    font-size: 13px; font-weight:600;
+    color: var(--ink-700);
+    display:flex; align-items:baseline; gap:5px;
+    flex-wrap:wrap;
+    min-height: 20px;
+  }
+  .field label .hint{ font-weight:400; font-size:11.5px; color:var(--ink-300); }
+  .field select, .field input{
+    width:100%;
+    font-family:var(--font);
+    font-size: 14px;
+    color: var(--ink-900);
+    background: rgba(255,255,255,.72);
+    border: 1px solid rgba(199,223,255,.9);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    outline:none;
+    transition: all .2s ease;
+    appearance:none;
+    -webkit-appearance:none;
+    box-shadow: inset 0 1px 2px rgba(23,61,120,.03);
+    min-width:0;
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .field select:focus, .field input:focus{
+    border-color: var(--blue-400);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(61,139,253,.12);
+  }
+  .field input.invalid{
+    border-color: rgba(217,74,74,.65);
+    background: rgba(255,246,246,.9);
+    box-shadow: 0 0 0 4px rgba(217,74,74,.09);
+  }
+
+  /* ---------- 起算日期 DatePicker ---------- */
+  .datepicker-wrap{
+    position: relative;
+    width: 100%;
+  }
+  .field .datepicker-input{
+    width: 100%;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink-900);
+    background: rgba(255,255,255,.72);
+    border: 1px solid rgba(199,223,255,.9);
+    border-radius: var(--radius-md);
+    padding: 12px 44px 12px 14px;
+    outline: none;
+    transition: all .2s ease;
+    box-shadow: inset 0 1px 2px rgba(23,61,120,.03);
+    min-width: 0;
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .field .datepicker-input:focus{
+    border-color: var(--blue-400);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(61,139,253,.12);
+  }
+  .field .datepicker-input.invalid{
+    border-color: rgba(217,74,74,.65);
+    background: rgba(255,246,246,.9);
+    box-shadow: 0 0 0 4px rgba(217,74,74,.09);
+  }
+  .datepicker-icon-btn{
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--blue-500);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background .16s ease, color .16s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 2;
+  }
+  .datepicker-icon-btn:hover{ background: rgba(61,139,253,.08); }
+  .datepicker-icon-btn:active{ background: rgba(61,139,253,.14); }
+  .datepicker-icon-btn svg{ width: 18px; height: 18px; display: block; }
+  .datepicker-error{
+    display: none;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--danger);
+    padding: 0 2px;
+  }
+  .datepicker-error.show{ display: block; }
+
+  .datepicker-panel{
+    position: fixed;
+    width: 320px;
+    max-width: calc(100vw - 24px);
+    background: rgba(255,255,255,.97);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(199,223,255,.9);
+    border-radius: 18px;
+    box-shadow: 0 22px 50px -18px rgba(23,61,120,.32), 0 4px 14px -6px rgba(23,61,120,.12);
+    padding: 14px 14px 12px;
+    z-index: 140;
+    display: none;
+    color: var(--ink-900);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .datepicker-panel.open{
+    display: block;
+    animation: panelIn .16s ease;
+  }
+  .dp-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .dp-nav-group{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dp-nav{
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--blue-600);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    transition: background .16s ease, color .16s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dp-nav:hover{ background: rgba(61,139,253,.08); }
+  .dp-nav:active{ background: rgba(61,139,253,.14); transform: scale(.96); }
+
+  .dp-title-btn{
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink-900);
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 10px;
+    text-align: center;
+    white-space: nowrap;
+    transition: background .16s ease, color .16s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dp-title-btn:hover{ background: rgba(61,139,253,.08); color: var(--blue-600); }
+  .dp-title-btn:active{ background: rgba(61,139,253,.14); }
+  .dp-title-arrow{
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    color: var(--blue-500);
+    vertical-align: 1px;
+  }
+
+  .dp-weekdays{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 4px;
+  }
+  .dp-weekdays span{
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--ink-300);
+    height: 24px;
+    line-height: 24px;
+  }
+  .dp-grid{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 2px;
+  }
+  .dp-day{
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--ink-700);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+    transition: background .15s ease, color .15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dp-day:hover{ background: rgba(61,139,253,.08); }
+  .dp-day.other-month{ color: var(--ink-300); }
+  .dp-day.today{
+    box-shadow: inset 0 0 0 1px rgba(61,139,253,.35);
+    color: var(--blue-600);
+    font-weight: 650;
+  }
+  .dp-day.selected{
+    background: rgba(61,139,253,.16);
+    color: var(--blue-600);
+    font-weight: 750;
+    box-shadow: inset 0 0 0 1px rgba(61,139,253,.28);
+  }
+  .dp-day.selected:hover{ background: rgba(61,139,253,.22); }
+
+  .dp-fast-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 4px 0 2px;
+  }
+  .dp-fast-cell{
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 13.5px;
+    color: var(--ink-700);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s ease, color .15s ease;
+    font-variant-numeric: tabular-nums;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dp-fast-cell:hover{ background: rgba(61,139,253,.08); }
+  .dp-fast-cell.current{
+    box-shadow: inset 0 0 0 1px rgba(61,139,253,.35);
+    color: var(--blue-600);
+    font-weight: 650;
+  }
+  .dp-fast-cell.selected{
+    background: rgba(61,139,253,.16);
+    color: var(--blue-600);
+    font-weight: 750;
+    box-shadow: inset 0 0 0 1px rgba(61,139,253,.28);
+  }
+  .dp-fast-footer{
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(199,223,255,.5);
+  }
+  .dp-back-btn{
+    border: none;
+    background: rgba(61,139,253,.08);
+    color: var(--blue-600);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dp-back-btn:hover{ background: rgba(61,139,253,.14); }
+
+  /* ---------- 自定义下拉 ---------- */
+  .custom-select{ position:relative; width:100%; }
+  .custom-select-trigger{
+    width:100%;
+    font-family:var(--font);
+    font-size: 14px;
+    color: var(--ink-900);
+    background-color: rgba(255,255,255,.72);
+    border: 1px solid rgba(199,223,255,.9);
+    border-radius: var(--radius-md);
+    padding: 12px 38px 12px 14px;
+    text-align:left;
+    cursor:pointer;
+    outline:none;
+    transition: all .2s ease;
+    box-shadow: inset 0 1px 2px rgba(23,61,120,.03);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d728d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position: right 12px center;
+    line-height: normal;
+    display:block;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .custom-select-trigger:focus{
+    border-color: var(--blue-400);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(61,139,253,.12);
+  }
+
+  .custom-select-panel{
+    position: fixed;
+    background: rgba(255,255,255,.97);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(199,223,255,.9);
+    border-radius: var(--radius-md);
+    box-shadow: 0 22px 50px -18px rgba(23,61,120,.32);
+    max-height: 280px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    z-index: 120;
+    display:none;
+    padding:6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(61,139,253,.25) transparent;
+  }
+  .custom-select-panel::-webkit-scrollbar{ width: 8px; }
+  .custom-select-panel::-webkit-scrollbar-track{ background: transparent; }
+  .custom-select-panel::-webkit-scrollbar-thumb{
+    background: rgba(61,139,253,.22);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .custom-select-panel::-webkit-scrollbar-thumb:hover{
+    background: rgba(61,139,253,.38);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  .custom-select-panel.open{ display:block; animation: panelIn .16s ease; }
+  @keyframes panelIn{
+    from{ opacity:0; transform: translateY(-6px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .custom-option{
+    padding: 10px 12px;
+    font-size: 13.5px;
+    border-radius: 8px;
+    cursor:pointer;
+    color: var(--ink-700);
+    transition: background .15s ease;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .custom-option:hover{ background: rgba(61,139,253,.08); }
+  .custom-option.selected{
+    background: rgba(61,139,253,.14);
+    color: var(--blue-600);
+    font-weight: 600;
+  }
+
+  /* 可手动输入的下拉：自定义输入行 */
+  .custom-input-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding: 9px 12px;
+    margin: -6px -6px 6px;
+    border-bottom: 1px solid rgba(199,223,255,.6);
+    background: rgba(255,255,255,.98);
+    border-radius: 14px 14px 0 0;
+  }
+  .custom-input-label{
+    font-size: 12.5px;
+    color: var(--ink-500);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .custom-input-wrap{
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .custom-input-field{
+    width: 100%;
+    font-family: var(--font);
+    font-size: 13.5px;
+    color: var(--ink-900);
+    background: #fff;
+    border: 1px solid rgba(199,223,255,.9);
+    border-radius: 8px;
+    padding: 6px 26px 6px 10px;
+    outline: none;
+    transition: all .2s ease;
+    text-align: right;
+    box-shadow: inset 0 1px 2px rgba(23,61,120,.03);
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .custom-input-field:focus{
+    border-color: var(--blue-400);
+    box-shadow: 0 0 0 3px rgba(61,139,253,.12);
+  }
+  .custom-input-suffix{
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12.5px;
+    color: var(--ink-300);
+    pointer-events: none;
+    font-weight: 600;
+  }
+
+  .divider{
+    height:1px;
+    background: linear-gradient(90deg, transparent, rgba(199,223,255,.8) 18%, rgba(199,223,255,.8) 82%, transparent);
+    margin: 24px 0 20px;
+  }
+
+  /* ---------- 被扶养人列表 ---------- */
+  .dependents-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-bottom: 14px;
+    flex-wrap:wrap;
+  }
+  .dependents-head .left{ display:flex; align-items:center; gap:10px; }
+  .count-pill{
+    font-size: 11.5px; font-weight:700;
+    color: var(--blue-600);
+    background: rgba(61,139,253,.1);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .dependent-item{
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(199,223,255,.75);
+    border-radius: var(--radius-lg);
+    padding: 16px 16px 14px;
+    margin-bottom: 12px;
+    transition: all .22s ease;
+    position:relative;
+  }
+  .dependent-item:hover{
+    background: rgba(255,255,255,.75);
+    border-color: var(--blue-200);
+    box-shadow: var(--shadow-sm);
+  }
+  .dependent-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 12px;
+  }
+  .dependent-top .name{
+    font-size: 13.5px; font-weight:650;
+    color: var(--ink-700);
+    display:flex; align-items:center; gap:8px;
+  }
+  .dependent-top .name .idx{
+    width:22px; height:22px; border-radius:7px;
+    background: linear-gradient(135deg, var(--blue-100), var(--blue-200));
+    color: var(--blue-600);
+    font-size: 11px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .name-text{
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 1px 5px;
+    margin-left: -5px;
+    transition: background .18s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .name-text:hover{
+    background: rgba(61,139,253,.1);
+  }
+  .name-input{
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ink-900);
+    border: 1px solid var(--blue-400);
+    border-radius: 7px;
+    padding: 3px 8px;
+    outline: none;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(61,139,253,.12);
+    width: 140px;
+    max-width: 60vw;
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
+  }
+  .dependent-fields{
+    display:grid;
+    grid-template-columns: 1fr .62fr 1.48fr .78fr;
+    gap: 10px;
+  }
+  @media (max-width: 640px){
+    .dependent-fields{ grid-template-columns: 1fr 1fr; }
+  }
+  .dependent-fields .field label{ font-size:12px; }
+  .dependent-fields .field input{
+    padding: 9px 11px;
+    font-size:13px;
+    border-radius:var(--radius-sm);
+  }
+  .dependent-fields .field input[data-role="birth"]{
+    font-size: 12.5px;
+    letter-spacing: -0.2px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  @media (max-width: 640px){
+    .dependent-fields .field input[data-role="birth"]{
+      font-size: 12px;
+      letter-spacing: -0.3px;
+    }
+  }
+  .dependent-fields .custom-select-trigger{
+    padding: 9px 32px 9px 11px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+    background-position: right 10px center;
+  }
+
+  .field-error{
+    display:none;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height:1.5;
+    color: var(--danger);
+    background: rgba(255,99,99,.07);
+    border: 1px solid rgba(255,99,99,.18);
+    border-radius: var(--radius-sm);
+    padding: 7px 11px;
+  }
+  .field-error.show{ display:block; }
+
+  .empty-state{
+    text-align:center;
+    padding: 30px 16px;
+    color: var(--ink-300);
+    font-size: 13px;
+    border: 1.5px dashed rgba(199,223,255,.9);
+    border-radius: var(--radius-lg);
+    background: rgba(255,255,255,.3);
+  }
+
+  /* ---------- 结果区 ---------- */
+  .result-card{
+    padding: 26px 24px 28px;
+    display:flex;
+    flex-direction:column;
+  }
+  @media (min-width: 640px){ .result-card{ padding: 28px 28px 30px; } }
+
+  .result-hero{
+    background: linear-gradient(140deg, rgba(61,139,253,.12), rgba(106,168,255,.05));
+    border: 1px solid rgba(61,139,253,.16);
+    border-radius: var(--radius-lg);
+    padding: 20px 20px 18px;
+    margin-bottom: 18px;
+  }
+  .result-hero .label{
+    font-size: 12px; font-weight:650;
+    color: var(--blue-600);
+    letter-spacing:.04em;
+    margin-bottom: 6px;
+  }
+  .result-hero .amount{
+    font-size: clamp(28px, 4.5vw, 38px);
+    font-weight: 750;
+    letter-spacing: -.03em;
+    color: var(--ink-900);
+    line-height:1.15;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+  }
+  .result-hero .amount .unit{ font-size:14px; font-weight:600; color:var(--ink-500); margin-left:4px; }
+  .result-hero .sub{
+    margin-top:6px;
+    font-size: 12.5px;
+    color: var(--ink-500);
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+
+  .breakdown-title{
+    font-size: 12.5px; font-weight:700;
+    color: var(--ink-500);
+    letter-spacing:.06em;
+    margin-bottom: 4px;
+  }
+  .breakdown-item{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(199,223,255,.45);
+  }
+  .breakdown-item:last-child{ border-bottom:none; }
+  .breakdown-item .desc{ flex:1; min-width:0; }
+  .breakdown-item .desc-title{
+    font-size: 13px; font-weight:650; color: var(--ink-900);
+  }
+  .breakdown-item .desc-sub{
+    font-size: 12px; color: var(--ink-500); margin-top: 2px;
+  }
+  .breakdown-item .desc-formula{
+    margin-top: 7px;
+    font-size: 12px;
+    color: var(--ink-700);
+    background: rgba(61,139,253,.07);
+    border: 1px solid rgba(61,139,253,.13);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .01em;
+    word-break: break-word;
+    line-height: 1.6;
+  }
+  .breakdown-item .val{
+    font-weight: 700;
+    color: var(--ink-900);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-size: 13.5px;
+    padding-top: 1px;
+  }
+  .breakdown-item .val.cap{ color: #b8741a; }
+
+  .cap-note{
+    margin-top: 12px;
+    font-size: 12px;
+    color: #8f6316;
+    background: rgba(255, 200, 80, .1);
+    border: 1px solid rgba(255, 200, 80, .25);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    line-height:1.65;
+  }
+  .cap-note strong{ color: #7a530f; }
+
+  .empty-result{
+    text-align:center; padding: 46px 16px;
+    color: var(--ink-300); font-size: 13.5px;
+  }
+  .empty-result svg{ width:44px; height:44px; margin-bottom:12px; opacity:.5; }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-mask{
+    position: fixed; inset:0;
+    background: rgba(10, 30, 60, .28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    z-index: 200;
+    opacity:0; pointer-events:none;
+    transition: opacity .25s ease;
+  }
+  .modal-mask.show{ opacity:1; pointer-events:auto; }
+  .modal{
+    width: min(420px, 100%);
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 40px 80px -30px rgba(15,40,80,.4);
+    padding: 26px 24px 22px;
+    transform: translateY(12px) scale(.98);
+    transition: all .28s cubic-bezier(.2,.8,.3,1);
+  }
+  .modal-mask.show .modal{ transform: translateY(0) scale(1); }
+  .modal h3{ font-size: 17px; letter-spacing:-.02em; margin-bottom: 8px; }
+  .modal p.desc{ font-size: 13px; color: var(--ink-500); margin-bottom: 20px; line-height:1.7; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; }
+
+  .footnote{
+    margin-top: 28px;
+    text-align:center;
+    font-size: 11.5px;
+    color: var(--ink-300);
+    line-height:1.8;
+    padding: 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ===== 顶部 ===== -->
+  <header class="hero">
+    <div class="hero-left">
+      <h1>
+        被扶养人生活费计算器
+        <span class="brand-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z"/><path d="M12 8v8M8 12h8"/></svg>
+          2025 标准
+        </span>
+      </h1>
+    </div>
+  </header>
+
+  <!-- ===== 法律说明 ===== -->
+  <section class="legal-card">
+    <div class="legal-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M8 7l-3 6a3 3 0 0 0 6 0Z"/><path d="M16 7l-3 6a3 3 0 0 0 6 0Z"/><path d="M6 21h12"/></svg>
+      法律依据
+    </div>
+    <p class="legal-text">
+      依据自 2022 年 5 月 1 日起施行的<span class="law-name">《最高人民法院关于审理人身损害赔偿案件适用法律若干问题的解释》</span>，被扶养人生活费根据扶养人丧失劳动能力程度，按照受诉法院所在地上一年度城镇居民人均消费支出标准计算。被扶养人为<span class="hl">未成年人</span>的，计算至<span class="hl">十八周岁</span>；被扶养人无劳动能力又无其他生活来源的，计算<span class="hl">二十年</span>。但<span class="hl">六十周岁以上</span>的，年龄每增加一岁减少一年；<span class="hl">七十五周岁以上</span>的，按<span class="hl">五年</span>计算。
+    </p>
+  </section>
+
+  <!-- ===== 主体 ===== -->
+  <div class="layout">
+
+    <!-- 左：表单 -->
+    <section class="card form-card">
+
+      <div class="section-label"><span class="dot"></span>基础参数</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>受诉法院所在地</label>
+          <div data-select-mount="region"></div>
+        </div>
+        <div class="field">
+          <label>伤残等级 / 赔偿系数</label>
+          <div data-select-mount="disability"></div>
+        </div>
+        <div class="field">
+          <label>起算日期</label>
+          <div class="datepicker-wrap" id="startDatePickerWrap">
+            <input type="text" id="startDateInput" class="datepicker-input" placeholder="yyyy-MM-dd" autocomplete="off" />
+            <button type="button" class="datepicker-icon-btn" id="startDateIconBtn" aria-label="打开日历" title="选择日期">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+                <path d="M8 3v4M16 3v4M3 10h18"></path>
+                <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="datepicker-error" id="startDateError"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="dependents-head">
+        <div class="left">
+          <div class="section-label" style="margin-bottom:0;"><span class="dot"></span>被扶养人</div>
+          <span class="count-pill" id="dependentCount">0 人</span>
+        </div>
+        <button class="btn btn-subtle" id="addDependentBtn">+ 添加被扶养人</button>
+      </div>
+
+      <div id="dependentList">
+        <div class="empty-state">尚未添加被扶养人，点击上方按钮开始</div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <button type="button" id="resetBtn" style="background:none; border:none; color:var(--danger); font-family:var(--font); font-size:13.5px; font-weight:600; cursor:pointer; padding:6px 4px; touch-action:manipulation; -webkit-tap-highlight-color:transparent;">清空</button>
+        <button class="btn btn-primary" id="calculateBtn">开始计算</button>
+      </div>
+
+    </section>
+
+    <!-- 右：结果 -->
+    <aside class="card result-card">
+      <div id="resultEmpty" class="empty-result">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        <div>填写参数并添加被扶养人后，点击“开始计算”查看结果</div>
+      </div>
+
+      <div id="resultContent" style="display:none;">
+        <div class="result-hero">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div style="min-width:0;">
+              <div class="label">被扶养人生活费合计</div>
+              <div class="amount"><span id="totalAmount">0.00</span><span class="unit">元</span></div>
+              <div class="sub">
+                <span id="regionInfo">—</span>
+                <span id="coefInfo">—</span>
+                <span id="startInfo">—</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-subtle" id="copyResultBtn" style="flex-shrink:0; padding:7px 12px; font-size:12px;">点击复制</button>
+          </div>
+        </div>
+
+        <div class="breakdown-title">分项明细</div>
+        <div id="breakdownList"></div>
+        <div id="capNote" class="cap-note" style="display:none;"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="footnote">
+    数据来源：各省统计局 2025 年度公报。本工具结果仅供参考，不构成正式法律意见。
+  </div>
+</div>
+
+<!-- ===== 起算日期日历弹窗 ===== -->
+<div class="datepicker-panel" id="startDatePickerPanel" role="dialog" aria-label="选择起算日期">
+  <div class="dp-header">
+    <div class="dp-nav-group">
+      <button type="button" class="dp-nav" data-nav="prev-year" aria-label="上一年">&lt;&lt;</button>
+      <button type="button" class="dp-nav" data-nav="prev-month" aria-label="上月">&lt;</button>
+    </div>
+    <button type="button" class="dp-title-btn" id="dpTitleBtn" title="点击快速选择年份/月份">
+      <span id="dpTitleText"></span><span class="dp-title-arrow">▾</span>
+    </button>
+    <div class="dp-nav-group">
+      <button type="button" class="dp-nav" data-nav="next-month" aria-label="下月">&gt;</button>
+      <button type="button" class="dp-nav" data-nav="next-year" aria-label="下一年">&gt;&gt;</button>
+    </div>
+  </div>
+  <div class="dp-weekdays" id="dpWeekdays">
+    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+  </div>
+  <div class="dp-grid" id="dpGrid"></div>
+  <div class="dp-fast-grid" id="dpFastGrid" style="display:none;"></div>
+  <div class="dp-fast-footer" id="dpFastFooter" style="display:none;">
+    <button type="button" class="dp-back-btn" id="dpBackBtn">返回日期选择</button>
+  </div>
+</div>
+
+<!-- ===== 校验弹窗 ===== -->
+<div class="modal-mask" id="alertModal">
+  <div class="modal">
+    <h3 id="alertTitle">提示</h3>
+    <p class="desc" id="alertMsg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="alertOkBtn" style="font-size:13px; padding:9px 22px;">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   1. 2025 年度各省城镇居民人均消费支出
+   ============================================================ */
+const PROVINCE_CONSUMPTION = {
+  '北京市': 54122,
+  '天津市': 39693,
+  '河北省': 30522,
+  '山西省': 27339,
+  '内蒙古自治区': 34183,
+  '辽宁省': 31428,
+  '吉林省': 29745,
+  '黑龙江省': 28666,
+  '上海市': 57076,
+  '江苏省': 43917,
+  '浙江省': 53223,
+  '安徽省': 30539,
+  '福建省': 41729,
+  '江西省': 30249,
+  '山东省': 32561,
+  '河南省': 27319,
+  '湖北省': 33376,
+  '湖南省': 33678,
+  '广东省': 42726,
+  '广西壮族自治区': 27163,
+  '海南省': 32651,
+  '重庆市': 32764,
+  '四川省': 32181,
+  '贵州省': 29434,
+  '云南省': 30689,
+  '西藏自治区': 33281,
+  '陕西省': 29807,
+  '甘肃省': 29052,
+  '青海省': 27586,
+  '宁夏回族自治区': 29686,
+  '新疆维吾尔自治区': 29702
+};
+
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '0.00';
+  return Number(n).toFixed(2);
+}
+
+function fmtCopyNumber(n) {
+  if (n === null || n === undefined || isNaN(n)) return '0';
+  const rounded = Math.round(Number(n) * 100) / 100;
+  if (Math.abs(rounded - Math.round(rounded)) < 0.005) return String(Math.round(rounded));
+  return rounded.toFixed(2);
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function todayDateObj() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+
+function formatDateObj(d) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function formatDateCn(d) {
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function daysInMonth(y, m) {
+  return new Date(y, m, 0).getDate();
+}
+
+/* 起算日期：yyyy-MM-dd */
+function parseDateStr(v) {
+  const s = String(v || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return { valid: false, error: '请按 yyyy-MM-dd 格式输入日期（示例：2025-11-20）。' };
+  }
+  const y = +s.slice(0, 4);
+  const m = +s.slice(5, 7);
+  const d = +s.slice(8, 10);
+  if (m < 1 || m > 12) {
+    return { valid: false, error: `日期无效：${y} 年 ${m} 月不存在。` };
+  }
+  const dim = daysInMonth(y, m);
+  if (d < 1 || d > dim) {
+    return { valid: false, error: `日期无效：${y} 年 ${m} 月 ${d} 日不存在。` };
+  }
+  const date = new Date(y, m - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) {
+    return { valid: false, error: `日期无效：${s} 不存在。` };
+  }
+  return { valid: true, date, value: s, y, m, d };
+}
+
+/* 出生日期：8 位数字 YYYYMMDD */
+function parseBirthDate(v) {
+  const s = String(v || '').trim();
+  if (!s) {
+    return { valid: false, empty: true, error: null, date: null };
+  }
+  if (!/^\d{8}$/.test(s)) {
+    return { valid: false, empty: false, error: '出生日期应为 8 位数字（示例：20130816）。', date: null };
+  }
+  const y = +s.slice(0, 4);
+  const m = +s.slice(4, 6);
+  const d = +s.slice(6, 8);
+  if (m < 1 || m > 12) {
+    return { valid: false, empty: false, error: `出生日期无效：${y} 年 ${m} 月 ${d} 日不存在。`, date: null };
+  }
+  const dim = daysInMonth(y, m);
+  if (d < 1 || d > dim) {
+    return { valid: false, empty: false, error: `出生日期无效：${y} 年 ${m} 月 ${d} 日不存在。`, date: null };
+  }
+  const date = new Date(y, m - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) {
+    return { valid: false, empty: false, error: `出生日期无效：${s} 不存在。`, date: null };
+  }
+  const today = todayDateObj();
+  if (date.getTime() > today.getTime()) {
+    return { valid: false, empty: false, error: `出生日期 ${s} 超过当前日期，错误。`, date: null };
+  }
+  return { valid: true, empty: false, error: null, date, value: s };
+}
+
+/* 周岁：已过当年生日取年份差；未到当年生日取年份差减1 */
+function calcAgeFromDate(birthDate, startDate) {
+  const sy = startDate.getFullYear();
+  const sm = startDate.getMonth() + 1;
+  const sd = startDate.getDate();
+  const by = birthDate.getFullYear();
+  const bm = birthDate.getMonth() + 1;
+  const bd = birthDate.getDate();
+  let age = sy - by;
+  if (sm < bm || (sm === bm && sd < bd)) age--;
+  return age;
+}
+
+/* 根据起算日期和周岁反推可能的出生日期范围 */
+function calcBirthRangeFromAge(age, startDate) {
+  if (age === null || age === undefined || isNaN(age)) return '';
+  const a = parseInt(age, 10);
+  if (isNaN(a) || a < 0 || a > 120) return '';
+
+  const sy = startDate.getFullYear();
+  const sm = startDate.getMonth() + 1;
+  const sd = startDate.getDate();
+
+  let maxDate = new Date(sy - a, sm - 1, sd);
+  if (maxDate.getMonth() !== sm - 1) {
+    maxDate = new Date(sy - a, sm, 0);
+  }
+
+  let minDate = new Date(maxDate.getFullYear() - 1, maxDate.getMonth(), maxDate.getDate() + 1);
+
+  const fmt8 = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+  return `${fmt8(minDate)}-${fmt8(maxDate)}`;
+}
+
+/* ============================================================
+   2. 通用自定义下拉
+   ============================================================ */
+const allPanels = new Set();
+
+function isFocusInAnyPanel() {
+  const ae = document.activeElement;
+  if (!ae) return false;
+  let inside = false;
+  allPanels.forEach(p => {
+    if (p.contains(ae)) inside = true;
+  });
+  return inside;
+}
+
+let lastPanelFocusAt = 0;
+document.addEventListener('focusin', (e) => {
+  const t = e.target;
+  if (t && t.closest && t.closest('.custom-select-panel')) {
+    lastPanelFocusAt = Date.now();
+  }
+});
+
+function shouldKeepPanelsForInput() {
+  if (isFocusInAnyPanel()) return true;
+  return Date.now() - lastPanelFocusAt < 900;
+}
+
+function createCustomSelect(opts) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'custom-select';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'custom-select-trigger';
+  wrapper.appendChild(trigger);
+
+  const panel = document.createElement('div');
+  panel.className = 'custom-select-panel';
+  panel.__trigger = trigger;
+  document.body.appendChild(panel);
+  allPanels.add(panel);
+
+  let currentValue = opts.value;
+
+  function getLabel(o) {
+    return opts.formatOption ? opts.formatOption(o) : o.label;
+  }
+
+  function render() {
+    panel.innerHTML = opts.options.map(o => {
+      return `<div class="custom-option ${o.value === currentValue ? 'selected' : ''}" data-value="${o.value}">${getLabel(o)}</div>`;
+    }).join('');
+    const sel = opts.options.find(o => o.value === currentValue);
+    trigger.textContent = sel ? getLabel(sel) : '';
+  }
+
+  function position() {
+    const rect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - 12;
+    const maxH = Math.max(80, Math.min(280, spaceBelow));
+    panel.style.maxHeight = maxH + 'px';
+    panel.style.left = rect.left + 'px';
+    panel.style.width = rect.width + 'px';
+    panel.style.top = (rect.bottom + 6) + 'px';
+    panel.style.bottom = 'auto';
+  }
+
+  function open() {
+    allPanels.forEach(p => {
+      if (p !== panel) p.classList.remove('open');
+    });
+    position();
+    panel.classList.add('open');
+  }
+
+  function close() {
+    panel.classList.remove('open');
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (panel.classList.contains('open')) close(); else open();
+  });
+
+  panel.addEventListener('click', (e) => {
+    const opt = e.target.closest('.custom-option');
+    if (!opt) return;
+    e.stopPropagation();
+    currentValue = opt.dataset.value;
+    render();
+    close();
+    if (opts.onChange) opts.onChange(currentValue);
+  });
+
+  render();
+  opts.mount.appendChild(wrapper);
+
+  return {
+    getValue: () => currentValue,
+    setValue: (v) => { currentValue = v; render(); },
+    panel: panel,
+    close: close
+  };
+}
+
+document.addEventListener('click', (e) => {
+  allPanels.forEach(p => {
+    if (!p.classList.contains('open')) return;
+    if (p.contains(e.target)) return;
+    if (p.__trigger && p.__trigger.contains(e.target)) return;
+    p.classList.remove('open');
+  });
+});
+
+window.addEventListener('scroll', (e) => {
+  if (shouldKeepPanelsForInput()) return;
+  allPanels.forEach(p => {
+    if (!p.classList.contains('open')) return;
+    if (e.target && (p === e.target || p.contains(e.target))) return;
+    p.classList.remove('open');
+  });
+}, true);
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (shouldKeepPanelsForInput()) return;
+    allPanels.forEach(p => p.classList.remove('open'));
+  }, 220);
+});
+
+/* ============================================================
+   3. 可手动输入的自定义下拉（伤残等级）
+   ============================================================ */
+function createEditableSelect(opts) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'custom-select';
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'custom-select-trigger';
+  wrapper.appendChild(trigger);
+
+  const panel = document.createElement('div');
+  panel.className = 'custom-select-panel';
+  panel.__trigger = trigger;
+  document.body.appendChild(panel);
+  allPanels.add(panel);
+
+  let currentValue = String(opts.value);
+
+  function findPreset(v) {
+    return opts.options.find(o => String(o.value) === String(v));
+  }
+
+  function renderTrigger() {
+    const preset = findPreset(currentValue);
+    trigger.textContent = preset ? preset.label : `${currentValue}%`;
+  }
+
+  function position() {
+    const rect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - 12;
+    const maxH = Math.max(80, Math.min(280, spaceBelow));
+    panel.style.maxHeight = maxH + 'px';
+    panel.style.left = rect.left + 'px';
+    panel.style.width = rect.width + 'px';
+    panel.style.top = (rect.bottom + 6) + 'px';
+    panel.style.bottom = 'auto';
+  }
+
+  function buildPanel() {
+    panel.innerHTML = `
+      <div class="custom-input-row">
+        <span class="custom-input-label">自定义</span>
+        <div class="custom-input-wrap">
+          <input type="text" class="custom-input-field" inputmode="decimal" autocomplete="off" value="${currentValue}" />
+          <span class="custom-input-suffix">%</span>
+        </div>
+      </div>
+      <div class="custom-option-list">
+        ${opts.options.map(o => `<div class="custom-option ${String(o.value) === currentValue ? 'selected' : ''}" data-value="${o.value}">${o.label}</div>`).join('')}
+      </div>
+    `;
+
+    const input = panel.querySelector('.custom-input-field');
+    input.addEventListener('click', (e) => e.stopPropagation());
+    input.addEventListener('mousedown', (e) => e.stopPropagation());
+    input.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+    input.addEventListener('focus', (e) => e.stopPropagation());
+    input.addEventListener('input', () => {
+      const raw = input.value.replace('%', '').trim();
+      if (raw === '') return;
+      let num = parseFloat(raw);
+      if (isNaN(num)) return;
+      if (num < 0) num = 0;
+      if (num > 100) num = 100;
+      currentValue = String(num);
+      renderTrigger();
+      panel.querySelectorAll('.custom-option').forEach(el => {
+        el.classList.toggle('selected', String(el.dataset.value) === currentValue);
+      });
+      if (opts.onChange) opts.onChange(currentValue);
+    });
+  }
+
+  function open() {
+    allPanels.forEach(p => {
+      if (p !== panel) p.classList.remove('open');
+    });
+    buildPanel();
+    position();
+    panel.classList.add('open');
+  }
+
+  function close() {
+    panel.classList.remove('open');
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (panel.classList.contains('open')) close(); else open();
+  });
+
+  panel.addEventListener('click', (e) => {
+    const opt = e.target.closest('.custom-option');
+    if (!opt) return;
+    e.stopPropagation();
+    currentValue = opt.dataset.value;
+    renderTrigger();
+    close();
+    if (opts.onChange) opts.onChange(currentValue);
+  });
+
+  renderTrigger();
+  opts.mount.appendChild(wrapper);
+
+  return {
+    getValue: () => currentValue,
+    setValue: (v) => { currentValue = String(v); renderTrigger(); },
+    panel: panel,
+    close: close
+  };
+}
+
+/* ============================================================
+   4. 持久下拉：地区 / 伤残等级
+   ============================================================ */
+let selectedRegion = '河北省';
+const sortedRegions = Object.entries(PROVINCE_CONSUMPTION).sort((a, b) => b[1] - a[1]);
+
+const regionComp = createCustomSelect({
+  mount: document.querySelector('[data-select-mount="region"]'),
+  options: sortedRegions.map(([name, val]) => ({ value: name, label: `${name} · ${fmt(val)} 元/年` })),
+  value: selectedRegion,
+  onChange: (v) => {
+    selectedRegion = v;
+    if (lastCalculation) calculate();
+  }
+});
+
+const disabilityComp = createEditableSelect({
+  mount: document.querySelector('[data-select-mount="disability"]'),
+  options: [
+    { value: '10',  label: '十级伤残（10%）' },
+    { value: '20',  label: '九级伤残（20%）' },
+    { value: '30',  label: '八级伤残（30%）' },
+    { value: '40',  label: '七级伤残（40%）' },
+    { value: '50',  label: '六级伤残（50%）' },
+    { value: '60',  label: '五级伤残（60%）' },
+    { value: '70',  label: '四级伤残（70%）' },
+    { value: '80',  label: '三级伤残（80%）' },
+    { value: '90',  label: '二级伤残（90%）' },
+    { value: '100', label: '死亡 / 一级伤残（100%）' }
+  ],
+  value: '10',
+  onChange: () => { if (lastCalculation) calculate(); }
+});
+
+/* ============================================================
+   5. 起算日期 DatePicker
+   ============================================================ */
+const startDateInput = document.getElementById('startDateInput');
+const startDateErrorEl = document.getElementById('startDateError');
+const startDatePickerWrap = document.getElementById('startDatePickerWrap');
+const startDateIconBtn = document.getElementById('startDateIconBtn');
+
+const datePanel = document.getElementById('startDatePickerPanel');
+const dpTitleBtn = document.getElementById('dpTitleBtn');
+const dpTitleText = document.getElementById('dpTitleText');
+const dpWeekdays = document.getElementById('dpWeekdays');
+const dpGrid = document.getElementById('dpGrid');
+const dpFastGrid = document.getElementById('dpFastGrid');
+const dpFastFooter = document.getElementById('dpFastFooter');
+const dpBackBtn = document.getElementById('dpBackBtn');
+
+let dpViewYear = todayDateObj().getFullYear();
+let dpViewMonth = todayDateObj().getMonth() + 1;
+let dpMode = 'day';
+let dpYearPageStart = Math.floor(dpViewYear / 12) * 12;
+
+function showStartDateError(msg) {
+  if (!startDateErrorEl) return;
+  if (msg) {
+    startDateErrorEl.textContent = msg;
+    startDateErrorEl.classList.add('show');
+  } else {
+    startDateErrorEl.textContent = '';
+    startDateErrorEl.classList.remove('show');
+  }
+}
+
+function clearStartDateError() {
+  showStartDateError('');
+}
+
+function setDefaultStartDate() {
+  startDateInput.value = formatDateObj(todayDateObj());
+  startDateInput.classList.remove('invalid');
+  clearStartDateError();
+}
+
+function getStartDateObj() {
+  const p = parseDateStr(startDateInput.value);
+  if (p.valid) return p.date;
+  return todayDateObj();
+}
+
+function renderDayGrid() {
+  const first = new Date(dpViewYear, dpViewMonth - 1, 1);
+  const startOffset = (first.getDay() + 6) % 7;
+  const gridStart = new Date(dpViewYear, dpViewMonth - 1, 1 - startOffset);
+  const todayStr = formatDateObj(todayDateObj());
+  const selectedParsed = parseDateStr(startDateInput.value);
+  const selectedStr = selectedParsed.valid ? selectedParsed.value : '';
+
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+    const ds = formatDateObj(d);
+    const other = d.getMonth() + 1 !== dpViewMonth;
+    const cls = ['dp-day'];
+    if (other) cls.push('other-month');
+    if (ds === todayStr) cls.push('today');
+    if (ds === selectedStr) cls.push('selected');
+    html += `<button type="button" class="${cls.join(' ')}" data-date="${ds}">${d.getDate()}</button>`;
+  }
+  dpGrid.innerHTML = html;
+}
+
+function renderYearGrid() {
+  const todayY = todayDateObj().getFullYear();
+  let html = '';
+  for (let i = 0; i < 12; i++) {
+    const y = dpYearPageStart + i;
+    const cls = ['dp-fast-cell'];
+    if (y === dpViewYear) cls.push('selected');
+    if (y === todayY) cls.push('current');
+    html += `<button type="button" class="${cls.join(' ')}" data-year="${y}">${y} 年</button>`;
+  }
+  dpFastGrid.innerHTML = html;
+}
+
+function renderMonthGrid() {
+  const today = todayDateObj();
+  const todayY = today.getFullYear();
+  const todayM = today.getMonth() + 1;
+  let html = '';
+  for (let m = 1; m <= 12; m++) {
+    const cls = ['dp-fast-cell'];
+    if (m === dpViewMonth) cls.push('selected');
+    if (dpViewYear === todayY && m === todayM) cls.push('current');
+    html += `<button type="button" class="${cls.join(' ')}" data-month="${m}">${m} 月</button>`;
+  }
+  dpFastGrid.innerHTML = html;
+}
+
+function renderDatePanel() {
+  const isDay = dpMode === 'day';
+  dpWeekdays.style.display = isDay ? '' : 'none';
+  dpGrid.style.display = isDay ? '' : 'none';
+  dpFastGrid.style.display = isDay ? 'none' : '';
+  dpFastFooter.style.display = isDay ? 'none' : '';
+
+  if (dpMode === 'day') {
+    dpTitleText.textContent = `${dpViewYear} 年 ${dpViewMonth} 月`;
+    renderDayGrid();
+  } else if (dpMode === 'year') {
+    dpTitleText.textContent = '选择年份';
+    renderYearGrid();
+  } else {
+    dpTitleText.textContent = `${dpViewYear} 年 · 选择月份`;
+    renderMonthGrid();
+  }
+}
+
+function positionDatePanel() {
+  if (!datePanel.classList.contains('open')) return;
+  const rect = startDatePickerWrap.getBoundingClientRect();
+  const panelW = Math.min(320, window.innerWidth - 24);
+  datePanel.style.width = panelW + 'px';
+
+  let left = rect.left;
+  if (left + panelW > window.innerWidth - 12) {
+    left = window.innerWidth - panelW - 12;
+  }
+  left = Math.max(12, left);
+  datePanel.style.left = left + 'px';
+
+  const panelH = datePanel.offsetHeight || 340;
+  const spaceBelow = window.innerHeight - rect.bottom - 12;
+  if (spaceBelow >= panelH + 8 || spaceBelow >= 260) {
+    datePanel.style.top = (rect.bottom + 8) + 'px';
+  } else {
+    const aboveTop = rect.top - panelH - 8;
+    if (aboveTop >= 12) {
+      datePanel.style.top = aboveTop + 'px';
+    } else {
+      datePanel.style.top = Math.max(12, window.innerHeight - panelH - 12) + 'px';
+    }
+  }
+}
+
+function openDatePanel() {
+  const parsed = parseDateStr(startDateInput.value);
+  const baseDate = parsed.valid ? parsed.date : todayDateObj();
+  dpViewYear = baseDate.getFullYear();
+  dpViewMonth = baseDate.getMonth() + 1;
+  dpMode = 'day';
+  dpYearPageStart = Math.floor(dpViewYear / 12) * 12;
+  renderDatePanel();
+  datePanel.classList.add('open');
+  positionDatePanel();
+}
+
+function closeDatePanel() {
+  datePanel.classList.remove('open');
+}
+
+function navigateDateView(nav) {
+  if (dpMode === 'day') {
+    if (nav === 'prev-year') {
+      dpViewYear--;
+    } else if (nav === 'prev-month') {
+      if (dpViewMonth === 1) {
+        dpViewMonth = 12;
+        dpViewYear--;
+      } else {
+        dpViewMonth--;
+      }
+    } else if (nav === 'next-month') {
+      if (dpViewMonth === 12) {
+        dpViewMonth = 1;
+        dpViewYear++;
+      } else {
+        dpViewMonth++;
+      }
+    } else if (nav === 'next-year') {
+      dpViewYear++;
+    }
+  } else if (dpMode === 'year') {
+    if (nav === 'prev-year') {
+      dpYearPageStart -= 12;
+    } else if (nav === 'prev-month') {
+      dpYearPageStart -= 1;
+    } else if (nav === 'next-month') {
+      dpYearPageStart += 1;
+    } else if (nav === 'next-year') {
+      dpYearPageStart += 12;
+    }
+  } else {
+    if (nav === 'prev-year') {
+      dpViewYear -= 10;
+    } else if (nav === 'prev-month') {
+      dpViewYear -= 1;
+    } else if (nav === 'next-month') {
+      dpViewYear += 1;
+    } else if (nav === 'next-year') {
+      dpViewYear += 10;
+    }
+  }
+  renderDatePanel();
+  positionDatePanel();
+}
+
+function refreshDependentsAgesByStartDate() {
+  const sd = getStartDateObj();
+  dependents.forEach(d => {
+    if (d.birthDate && /^\d{8}$/.test(d.birthDate)) {
+      const b = parseBirthDate(d.birthDate);
+      if (b.valid) {
+        d.age = calcAgeFromDate(b.date, sd);
+      }
+    } else if (d.age !== null && d.age !== undefined && !isNaN(d.age)) {
+      d.birthDate = calcBirthRangeFromAge(d.age, sd);
+    }
+    syncItemInputs(d);
+    applyAutoType(d);
+  });
+  dependents.forEach(d => {
+    const item = listEl.querySelector(`.dependent-item[data-id="${d.id}"]`);
+    if (!item) return;
+    refreshItemValidation(d);
+  });
+}
+
+function commitStartDate(rawValue) {
+  const parsed = parseDateStr(rawValue);
+  if (!parsed.valid) {
+    startDateInput.classList.add('invalid');
+    showStartDateError(parsed.error);
+    return false;
+  }
+  startDateInput.value = parsed.value;
+  startDateInput.classList.remove('invalid');
+  clearStartDateError();
+
+  if (datePanel.classList.contains('open')) {
+    dpViewYear = parsed.y;
+    dpViewMonth = parsed.m;
+    dpMode = 'day';
+    dpYearPageStart = Math.floor(dpViewYear / 12) * 12;
+    renderDatePanel();
+    positionDatePanel();
+  }
+
+  refreshDependentsAgesByStartDate();
+  if (lastCalculation) calculate();
+  return true;
+}
+
+startDateInput.addEventListener('click', () => {
+  if (!datePanel.classList.contains('open')) {
+    openDatePanel();
+  }
+});
+
+startDateIconBtn.addEventListener('mousedown', (e) => {
+  e.preventDefault();
+});
+startDateIconBtn.addEventListener('touchstart', (e) => {
+  e.stopPropagation();
+}, { passive: true });
+startDateIconBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!datePanel.classList.contains('open')) {
+    openDatePanel();
+  } else {
+    positionDatePanel();
+  }
+});
+
+startDateInput.addEventListener('input', () => {
+  startDateInput.classList.remove('invalid');
+  clearStartDateError();
+  if (datePanel.classList.contains('open')) {
+    const p = parseDateStr(startDateInput.value);
+    if (p.valid) {
+      dpViewYear = p.y;
+      dpViewMonth = p.m;
+      dpMode = 'day';
+      dpYearPageStart = Math.floor(dpViewYear / 12) * 12;
+      renderDatePanel();
+      positionDatePanel();
+    }
+  }
+});
+
+startDateInput.addEventListener('change', () => {
+  commitStartDate(startDateInput.value);
+});
+
+startDateInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const ok = commitStartDate(startDateInput.value);
+    closeDatePanel();
+    if (ok) startDateInput.blur();
+  } else if (e.key === 'Escape') {
+    closeDatePanel();
+  }
+});
+
+dpTitleBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (dpMode === 'day') {
+    dpMode = 'year';
+    dpYearPageStart = Math.floor(dpViewYear / 12) * 12;
+  } else {
+    dpMode = 'day';
+  }
+  renderDatePanel();
+  positionDatePanel();
+});
+
+dpBackBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  dpMode = 'day';
+  renderDatePanel();
+  positionDatePanel();
+});
+
+datePanel.addEventListener('click', (e) => {
+  e.stopPropagation();
+
+  const backBtn = e.target.closest('#dpBackBtn');
+  if (backBtn) {
+    dpMode = 'day';
+    renderDatePanel();
+    positionDatePanel();
+    return;
+  }
+
+  const fastYear = e.target.closest('[data-year]');
+  if (fastYear) {
+    dpViewYear = parseInt(fastYear.dataset.year, 10);
+    dpMode = 'month';
+    renderDatePanel();
+    positionDatePanel();
+    return;
+  }
+
+  const fastMonth = e.target.closest('[data-month]');
+  if (fastMonth) {
+    dpViewMonth = parseInt(fastMonth.dataset.month, 10);
+    dpMode = 'day';
+    renderDatePanel();
+    positionDatePanel();
+    return;
+  }
+
+  const nav = e.target.closest('[data-nav]');
+  if (nav) {
+    navigateDateView(nav.dataset.nav);
+    return;
+  }
+
+  const day = e.target.closest('.dp-day');
+  if (!day) return;
+  const ds = day.dataset.date;
+  startDateInput.value = ds;
+  startDateInput.classList.remove('invalid');
+  clearStartDateError();
+  commitStartDate(ds);
+  closeDatePanel();
+});
+
+document.addEventListener('click', (e) => {
+  if (!datePanel.classList.contains('open')) return;
+  if (datePanel.contains(e.target)) return;
+  if (startDatePickerWrap.contains(e.target)) return;
+  closeDatePanel();
+});
+
+window.addEventListener('scroll', () => {
+  if (datePanel.classList.contains('open')) {
+    positionDatePanel();
+  }
+}, true);
+
+window.addEventListener('resize', () => {
+  if (datePanel.classList.contains('open')) {
+    positionDatePanel();
+  }
+});
+
+setDefaultStartDate();
+
+/* ============================================================
+   6. 被扶养人数据与渲染
+   ============================================================ */
+let dependents = [];
+let uid = 0;
+let dependentPanels = [];
+let dependentComps = {};
+
+const listEl = document.getElementById('dependentList');
+const countEl = document.getElementById('dependentCount');
+
+/* 同步正在编辑的名称输入框到数据 */
+function syncNamesFromDOM() {
+  if (!listEl) return;
+  const items = listEl.querySelectorAll('.dependent-item');
+  items.forEach(item => {
+    const id = +item.dataset.id;
+    const d = dependents.find(x => x.id === id);
+    if (!d) return;
+    const input = item.querySelector('.name-input');
+    if (input) {
+      d.name = input.value.trim();
+    }
+  });
+}
+
+function addDependent(type, age, supporters) {
+  dependents.push({
+    id: ++uid,
+    name: '',
+    type: type || 'minor',
+    age: (age === null || age === undefined) ? null : age,
+    birthDate: '',
+    supporters: Math.max(1, parseInt(supporters, 10) || 1)
+  });
+  renderDependents();
+}
+
+function removeDependent(id) {
+  dependents = dependents.filter(d => d.id !== id);
+  renderDependents();
+}
+
+function dependentHTML(d, i) {
+  const displayName = d.name || `被扶养人 ${i + 1}`;
+  return `
+    <div class="dependent-item" data-id="${d.id}" data-index="${i}">
+      <div class="dependent-top">
+        <div class="name">
+          <span class="idx">${i + 1}</span>
+          <span class="name-text" data-role="name-text" title="点击编辑名称">${displayName}</span>
+        </div>
+        <button class="btn btn-danger-soft" data-action="remove" type="button">移除</button>
+      </div>
+      <div class="dependent-fields">
+        <div class="field">
+          <label>类型</label>
+          <div data-role="type-mount"></div>
+        </div>
+        <div class="field">
+          <label>周岁</label>
+          <input type="text" inputmode="numeric" maxlength="3" pattern="[0-9]*" autocomplete="off" data-role="age"
+                 value="${d.age === null ? '' : d.age}" placeholder="如 9" />
+        </div>
+        <div class="field">
+          <label>出生日期</label>
+          <input type="text" inputmode="numeric" maxlength="17" pattern="[0-9-]*" autocomplete="off" data-role="birth"
+                 value="${d.birthDate || ''}" placeholder="如20130816" />
+        </div>
+        <div class="field">
+          <label>共同扶养人数</label>
+          <div data-role="supporters-mount"></div>
+        </div>
+      </div>
+      <div class="field-error" data-role="error"></div>
+    </div>
+  `;
+}
+
+function cleanupDependentPanels() {
+  dependentPanels.forEach(p => {
+    p.remove();
+    allPanels.delete(p);
+  });
+  dependentPanels = [];
+  dependentComps = {};
+}
+
+function renderDependents() {
+  cleanupDependentPanels();
+  countEl.textContent = `${dependents.length} 人`;
+
+  if (dependents.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">尚未添加被扶养人，点击上方按钮开始</div>';
+    return;
+  }
+
+  listEl.innerHTML = dependents.map((d, i) => dependentHTML(d, i)).join('');
+
+  dependents.forEach(d => {
+    const item = listEl.querySelector(`.dependent-item[data-id="${d.id}"]`);
+    if (!item) return;
+
+    let typeComp;
+    typeComp = createCustomSelect({
+      mount: item.querySelector('[data-role="type-mount"]'),
+      options: [
+        { value: 'minor', label: '未成年人' },
+        { value: 'adult', label: '成年无劳动能力' }
+      ],
+      value: d.type,
+      onChange: (v) => {
+        d.type = v;
+        const corrected = autoCorrectType(d);
+        if (corrected !== d.type) {
+          d.type = corrected;
+          typeComp.setValue(corrected);
+        }
+      }
+    });
+    dependentPanels.push(typeComp.panel);
+
+    const supComp = createCustomSelect({
+      mount: item.querySelector('[data-role="supporters-mount"]'),
+      options: [1, 2, 3, 4, 5].map(n => ({ value: String(n), label: `${n} 人` })),
+      value: String(d.supporters),
+      onChange: (v) => {
+        d.supporters = Math.max(1, parseInt(v, 10) || 1);
+      }
+    });
+    dependentPanels.push(supComp.panel);
+
+    dependentComps[d.id] = { typeComp, supComp, item };
+  });
+}
+
+function syncItemInputs(d) {
+  const item = listEl.querySelector(`.dependent-item[data-id="${d.id}"]`);
+  if (!item) return;
+  const ageInput = item.querySelector('[data-role="age"]');
+  const birthInput = item.querySelector('[data-role="birth"]');
+  if (ageInput) ageInput.value = (d.age === null || d.age === undefined) ? '' : d.age;
+  if (birthInput) birthInput.value = d.birthDate || '';
+}
+
+function showFieldError(item, msg) {
+  const el = item.querySelector('[data-role="error"]');
+  if (!el) return;
+  if (msg) {
+    el.textContent = msg;
+    el.classList.add('show');
+  } else {
+    el.textContent = '';
+    el.classList.remove('show');
+  }
+}
+
+/* ============================================================
+   7. 类型自动识别 + 校验
+   ============================================================ */
+function autoCorrectType(d) {
+  if (d.age === null || d.age === undefined || isNaN(d.age)) return d.type;
+  if (d.age > 18) return 'adult';
+  if (d.age < 18) return 'minor';
+  return d.type;
+}
+
+function applyAutoType(d) {
+  const corrected = autoCorrectType(d);
+  if (corrected === d.type) return false;
+  d.type = corrected;
+  const comps = dependentComps[d.id];
+  if (comps && comps.typeComp) comps.typeComp.setValue(corrected);
+  return true;
+}
+
+function validateAgeRange(d) {
+  if (d.age === null || d.age === undefined) return null;
+  if (isNaN(d.age)) return null;
+  if (d.age < 0 || d.age > 120) {
+    return `周岁应在 0～120 岁之间（当前填写 ${d.age} 岁）。`;
+  }
+  return null;
+}
+
+function getDependentFieldError(d) {
+  let birthErr = null;
+  if (d.birthDate) {
+    if (/^\d{8}-\d{8}$/.test(d.birthDate)) {
+      const parts = d.birthDate.split('-');
+      const p1 = parseBirthDate(parts[0]);
+      const p2 = parseBirthDate(parts[1]);
+      if (!p1.valid || !p2.valid) {
+        birthErr = '出生日期范围无效。';
+      }
+    } else if (/^\d+$/.test(d.birthDate)) {
+      const b = parseBirthDate(d.birthDate);
+      if (!b.valid) birthErr = b.error;
+    } else {
+      birthErr = '出生日期格式应为8位数字或范围。';
+    }
+  }
+  const ageErr = validateAgeRange(d);
+  return { birthErr, ageErr, err: birthErr || ageErr };
+}
+
+function refreshItemValidation(d) {
+  const item = listEl.querySelector(`.dependent-item[data-id="${d.id}"]`);
+  if (!item) return;
+  const { birthErr, ageErr, err } = getDependentFieldError(d);
+  showFieldError(item, err);
+  const birthInput = item.querySelector('[data-role="birth"]');
+  const ageInput = item.querySelector('[data-role="age"]');
+  if (birthInput) birthInput.classList.toggle('invalid', !!birthErr);
+  if (ageInput) ageInput.classList.toggle('invalid', !!ageErr);
+}
+
+const validateTimers = {};
+function scheduleValidate(d, item) {
+  clearTimeout(validateTimers[d.id]);
+  validateTimers[d.id] = setTimeout(() => {
+    refreshItemValidation(d);
+  }, 550);
+}
+
+/* ============================================================
+   8. 名称就地编辑
+   ============================================================ */
+function startEditingName(span) {
+  const item = span.closest('.dependent-item');
+  if (!item) return;
+  const d = dependents.find(x => x.id === +item.dataset.id);
+  if (!d) return;
+  const idx = +item.dataset.index + 1;
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'name-input';
+  input.value = d.name || '';
+  input.placeholder = `被扶养人 ${idx}`;
+  input.maxLength = 20;
+  span.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let done = false;
+  function commit() {
+    if (done) return;
+    done = true;
+    d.name = input.value.trim();
+    const newSpan = document.createElement('span');
+    newSpan.className = 'name-text';
+    newSpan.dataset.role = 'name-text';
+    newSpan.title = '点击编辑名称';
+    newSpan.textContent = d.name || `被扶养人 ${idx}`;
+    input.replaceWith(newSpan);
+
+    if (lastCalculation) {
+      const row = lastCalculation.rows.find(x => x.id === d.id);
+      if (row) row.name = d.name || `被扶养人 ${idx}`;
+      renderResult(lastCalculation, true);
+    }
+  }
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      input.blur();
+    } else if (ev.key === 'Escape') {
+      input.value = d.name || '';
+      input.blur();
+    }
+  });
+}
+
+/* ============================================================
+   9. 列表事件（周岁/出生日期双向联动）
+   ============================================================ */
+function handleAgeInput(d, item, rawValue) {
+  const raw = String(rawValue || '').trim();
+  if (raw === '') {
+    d.age = null;
+    d.birthDate = '';
+    const birthInput = item.querySelector('[data-role="birth"]');
+    if (birthInput) birthInput.value = '';
+  } else {
+    const v = parseInt(raw, 10);
+    if (isNaN(v)) {
+      d.age = null;
+      d.birthDate = '';
+      const birthInput = item.querySelector('[data-role="birth"]');
+      if (birthInput) birthInput.value = '';
+    } else {
+      d.age = v;
+      const range = calcBirthRangeFromAge(v, getStartDateObj());
+      d.birthDate = range;
+      const birthInput = item.querySelector('[data-role="birth"]');
+      if (birthInput) birthInput.value = range;
+    }
+  }
+  applyAutoType(d);
+  scheduleValidate(d, item);
+}
+
+function handleBirthInput(d, item, rawValue) {
+  let raw = String(rawValue || '').trim();
+  if (raw.includes('-')) {
+    raw = raw.slice(0, 17);
+  } else {
+    raw = raw.replace(/\D/g, '').slice(0, 8);
+  }
+
+  const birthInput = item.querySelector('[data-role="birth"]');
+  if (birthInput && birthInput.value !== raw) {
+    birthInput.value = raw;
+  }
+  d.birthDate = raw;
+
+  if (raw === '') {
+    scheduleValidate(d, item);
+    return;
+  }
+
+  if (/^\d{8}-\d{8}$/.test(raw)) {
+    applyAutoType(d);
+    scheduleValidate(d, item);
+    return;
+  }
+
+  if (/^\d{1,8}$/.test(raw)) {
+    if (raw.length === 8) {
+      const parsed = parseBirthDate(raw);
+      if (parsed.valid) {
+        const sd = getStartDateObj();
+        const age = calcAgeFromDate(parsed.date, sd);
+        d.age = age;
+        const ageInput = item.querySelector('[data-role="age"]');
+        if (ageInput) ageInput.value = age;
+        applyAutoType(d);
+      } else {
+        d.age = null;
+        const ageInput = item.querySelector('[data-role="age"]');
+        if (ageInput) ageInput.value = '';
+        applyAutoType(d);
+      }
+    }
+    scheduleValidate(d, item);
+    return;
+  }
+
+  scheduleValidate(d, item);
+}
+
+listEl.addEventListener('input', (e) => {
+  const item = e.target.closest('.dependent-item');
+  if (!item) return;
+  const d = dependents.find(x => x.id === +item.dataset.id);
+  if (!d) return;
+  const role = e.target.dataset.role;
+  if (role !== 'age' && role !== 'birth') return;
+
+  if (role === 'age') {
+    let raw = e.target.value.replace(/\D/g, '').slice(0, 3);
+    if (e.target.value !== raw) e.target.value = raw;
+    handleAgeInput(d, item, raw);
+  } else {
+    handleBirthInput(d, item, e.target.value);
+  }
+});
+
+listEl.addEventListener('change', (e) => {
+  const item = e.target.closest('.dependent-item');
+  if (!item) return;
+  const d = dependents.find(x => x.id === +item.dataset.id);
+  if (!d) return;
+  if (e.target.dataset.role !== 'birth') return;
+  handleBirthInput(d, item, e.target.value);
+});
+
+listEl.addEventListener('click', (e) => {
+  const nameText = e.target.closest('[data-role="name-text"]');
+  if (nameText) {
+    startEditingName(nameText);
+    return;
+  }
+  const btn = e.target.closest('[data-action="remove"]');
+  if (!btn) return;
+  const item = btn.closest('.dependent-item');
+  if (!item) return;
+  removeDependent(+item.dataset.id);
+});
+
+/* ============================================================
+   10. 年赔偿总额限额校验
+   ============================================================ */
+function applyAnnualCapLimit(rows, base) {
+  const maxYear = Math.max(...rows.map(r => r.years), 0);
+  const yearlyTotals = [];
+  for (let y = 0; y < maxYear; y++) {
+    let sum = 0;
+    for (const r of rows) {
+      if (y < r.years) sum += r.perYear;
+    }
+    yearlyTotals.push(sum);
+  }
+  let capYears = 0;
+  for (let y = 0; y < yearlyTotals.length; y++) {
+    if (yearlyTotals[y] > base + 1e-9) capYears++;
+  }
+  for (const r of rows) {
+    let total = 0;
+    for (let y = 0; y < r.years; y++) {
+      const sum = yearlyTotals[y];
+      if (sum > base + 1e-9) {
+        total += r.perYear * (base / sum);
+      } else {
+        total += r.perYear;
+      }
+    }
+    r.adjustedTotal = total;
+  }
+  return capYears;
+}
+
+/* ============================================================
+   11. 计算核心
+   ============================================================ */
+function getCompensationYears(d) {
+  if (d.type === 'minor') {
+    return Math.max(0, 18 - d.age);
+  }
+  if (d.age < 60) return 20;
+  if (d.age >= 75) return 5;
+  return 20 - (d.age - 60);
+}
+
+let lastCalculation = null;
+
+function calculate() {
+  syncNamesFromDOM();
+
+  const startParsed = parseDateStr(startDateInput.value);
+  if (!startParsed.valid) {
+    startDateInput.classList.add('invalid');
+    showStartDateError(startParsed.error);
+    showAlert('起算日期有误', startParsed.error);
+    return;
+  }
+  startDateInput.value = startParsed.value;
+  startDateInput.classList.remove('invalid');
+  clearStartDateError();
+
+  const sd = startParsed.date;
+
+  const region = selectedRegion;
+  const base = PROVINCE_CONSUMPTION[region];
+  const coefPct = parseFloat(disabilityComp.getValue());
+  const coef = coefPct / 100;
+
+  if (!base) { showAlert('无法计算', '请选择受诉法院所在地。'); return; }
+  if (dependents.length === 0) { showAlert('无法计算', '请至少添加一名被扶养人。'); return; }
+  if (isNaN(coefPct)) { showAlert('无法计算', '请填写有效的赔偿系数。'); return; }
+
+  for (let i = 0; i < dependents.length; i++) {
+    const d = dependents[i];
+
+    if (d.birthDate && !d.birthDate.includes('-')) {
+      const b = parseBirthDate(d.birthDate);
+      if (!b.valid) {
+        showAlert('出生日期有误', `被扶养人 ${i + 1}：${b.error}`);
+        return;
+      }
+      d.age = calcAgeFromDate(b.date, sd);
+      syncItemInputs(d);
+    } else if (d.birthDate && d.birthDate.includes('-')) {
+      const parts = d.birthDate.split('-');
+      if (parts.length !== 2) {
+        showAlert('出生日期有误', `被扶养人 ${i + 1}：出生日期范围格式无效。`);
+        return;
+      }
+      const p1 = parseBirthDate(parts[0]);
+      const p2 = parseBirthDate(parts[1]);
+      if (!p1.valid || !p2.valid) {
+        showAlert('出生日期有误', `被扶养人 ${i + 1}：出生日期范围无效。`);
+        return;
+      }
+    }
+
+    if (d.age === null || d.age === undefined || isNaN(d.age)) {
+      showAlert('无法计算', `被扶养人 ${i + 1} 尚未填写周岁或出生日期，请补充其中一项。`);
+      return;
+    }
+
+    const err = validateAgeRange(d);
+    if (err) {
+      showAlert('年龄超出范围', err);
+      return;
+    }
+    applyAutoType(d);
+  }
+
+  const rows = dependents.map((d, i) => {
+    const years = getCompensationYears(d);
+    const perYear = base * coef / d.supporters;
+    return {
+      index: i,
+      id: d.id,
+      name: d.name || `被扶养人 ${i + 1}`,
+      type: d.type,
+      age: d.age,
+      supporters: d.supporters,
+      years,
+      perYear,
+      rawTotal: perYear * years,
+      adjustedTotal: 0,
+      base,
+      coefPct
+    };
+  });
+
+  const capYears = applyAnnualCapLimit(rows, base);
+  const grandTotal = rows.reduce((s, r) => s + r.adjustedTotal, 0);
+
+  lastCalculation = {
+    region,
+    base,
+    coefPct,
+    rows,
+    grandTotal,
+    capYears,
+    startDate: formatDateObj(sd)
+  };
+  renderResult(lastCalculation);
+}
+
+/* ============================================================
+   12. 渲染结果
+   ============================================================ */
+function renderResult(data, skipScroll) {
+  document.getElementById('resultEmpty').style.display = 'none';
+  document.getElementById('resultContent').style.display = 'block';
+
+  document.getElementById('totalAmount').textContent = fmt(data.grandTotal);
+  document.getElementById('regionInfo').textContent = `${data.region} · 基数 ${fmt(data.base)} 元/年`;
+  document.getElementById('coefInfo').textContent = `赔偿系数 ${data.coefPct}%`;
+  document.getElementById('startInfo').textContent = `起算日期 ${data.startDate}`;
+
+  const listBox = document.getElementById('breakdownList');
+  listBox.innerHTML = data.rows.map((r) => {
+    const dep = dependents.find(x => x.id === r.id);
+    const displayName = (dep && dep.name && dep.name.trim()) ? dep.name.trim() : r.name;
+    const typeLabel = r.type === 'minor' ? '未成年人' : '成年无劳动能力';
+    const subLine = r.type === 'minor'
+      ? `当前 ${r.age} 周岁· 扶养年限 ${r.years} 年 · 共同扶养 ${r.supporters} 人`
+      : `当前 ${r.age} 周岁 · 扶养年限 ${r.years} 年 · 共同扶养 ${r.supporters} 人`;
+    const formula = `（ ${fmt(data.base)} ×${r.years} × ${r.coefPct}%）÷ ${r.supporters} = ${fmt(r.rawTotal)} 元`;
+    const capped = r.adjustedTotal < r.rawTotal - 0.005;
+    return `
+      <div class="breakdown-item">
+        <div class="desc">
+          <div class="desc-title">${displayName} · ${typeLabel}</div>
+          <div class="desc-sub">${subLine}</div>
+          <div class="desc-formula">${formula}${capped ? `　→　封顶调整后 ${fmt(r.adjustedTotal)} 元` : ''}</div>
+        </div>
+        <div class="val ${capped ? 'cap' : ''}">${fmt(r.adjustedTotal)} 元</div>
+      </div>
+    `;
+  }).join('');
+
+  const capNote = document.getElementById('capNote');
+  if (data.capYears > 0) {
+    capNote.style.display = 'block';
+    capNote.innerHTML = `⚠️ 已触发总额封顶规则：有 <strong>${data.capYears}</strong> 个年份，各被扶养人年生活费之和超过上一年度城镇居民人均消费支出（${fmt(data.base)} 元/年），超出部分已按比例压缩。封顶后的合计金额更能反映司法实践中的通常认定。`;
+  } else {
+    capNote.style.display = 'none';
+  }
+
+  if (!skipScroll && window.innerWidth < 960) {
+    document.querySelector('.result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/* ============================================================
+   13. 复制计算结果
+   ============================================================ */
+function buildCopyText() {
+  if (!lastCalculation) return '';
+  syncNamesFromDOM();
+
+  const data = lastCalculation;
+  const startParsed = parseDateStr(data.startDate);
+  const startDateObj = startParsed.valid ? startParsed.date : todayDateObj();
+  const startCn = formatDateCn(startDateObj);
+
+  const lines = [];
+  lines.push(`被扶养人生活费 ${fmt(data.grandTotal)}元（起算日期：${startCn}）`);
+
+  data.rows.forEach((r, idx) => {
+    const d = dependents.find(x => x.id === r.id);
+    const displayName = (d && d.name && d.name.trim()) ? d.name.trim() : `被扶养人${idx + 1}`;
+
+    let birthInfo = '';
+    let hasExactBirth = false;
+    let birthDisplay = '';
+    if (d && d.birthDate) {
+      const bd = String(d.birthDate).trim();
+      if (/^\d{8}$/.test(bd)) {
+        const parsed = parseBirthDate(bd);
+        if (parsed.valid) {
+          hasExactBirth = true;
+          birthDisplay = `${bd.slice(0, 4)}.${bd.slice(4, 6)}.${bd.slice(6, 8)}`;
+        }
+      }
+    }
+
+    if (hasExactBirth) {
+      birthInfo = `${birthDisplay}出生，${r.age}周岁`;
+    } else {
+      birthInfo = `${r.age}周岁`;
+    }
+
+    const baseDisplay = fmtCopyNumber(data.base);
+    const amountDisplay = fmtCopyNumber(r.adjustedTotal);
+    const formula = `${baseDisplay}*${r.years}年*${r.coefPct}%/${r.supporters}=${amountDisplay}元`;
+    lines.push(`${displayName} ：（${birthInfo}） ${formula}`);
+  });
+
+  return lines.join('\n');
+}
+
+async function copyResultToClipboard() {
+  if (!lastCalculation) {
+    showAlert('提示', '暂无计算结果可复制。');
+    return;
+  }
+  syncNamesFromDOM();
+  const text = buildCopyText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    const btn = document.getElementById('copyResultBtn');
+    if (btn) {
+      const oldText = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(() => {
+        btn.textContent = oldText;
+      }, 1600);
+    }
+  } catch (err) {
+    showAlert('复制失败', '请手动长按选择复制。');
+  }
+}
+
+/* ============================================================
+   14. 弹窗
+   ============================================================ */
+const alertModal = document.getElementById('alertModal');
+
+function showAlert(title, msg) {
+  document.getElementById('alertTitle').textContent = title || '提示';
+  document.getElementById('alertMsg').textContent = msg || '';
+  alertModal.classList.add('show');
+}
+
+document.getElementById('alertOkBtn').addEventListener('click', () => {
+  alertModal.classList.remove('show');
+});
+alertModal.addEventListener('click', (e) => {
+  if (e.target === alertModal) alertModal.classList.remove('show');
+});
+
+/* ============================================================
+   15. 清空 / 重置
+   ============================================================ */
+function resetAll() {
+  selectedRegion = '河北省';
+  regionComp.setValue('河北省');
+  disabilityComp.setValue('10');
+  setDefaultStartDate();
+  closeDatePanel();
+  allPanels.forEach(p => p.classList.remove('open'));
+  dependents = [];
+  uid = 0;
+  addDependent('minor', null, 1);
+  lastCalculation = null;
+  document.getElementById('resultEmpty').style.display = 'block';
+  document.getElementById('resultContent').style.display = 'none';
+}
+
+/* ============================================================
+   16. 事件绑定与初始化
+   ============================================================ */
+document.getElementById('calculateBtn').addEventListener('click', calculate);
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+document.getElementById('addDependentBtn').addEventListener('click', () => addDependent('minor', null, 1));
+
+const copyResultBtn = document.getElementById('copyResultBtn');
+if (copyResultBtn) {
+  copyResultBtn.addEventListener('click', copyResultToClipboard);
+}
+
+addDependent('minor', null, 1);
+</script>
+</body>
+</html>
