@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两层管道题</title>
+<style>
+  :root{
+    --blue:#2f7de1;
+    --blue-deep:#1e5fbf;
+    --ink:#1e293b;
+    --muted:#64748b;
+    --glass:rgba(255,255,255,.58);
+    --glass-line:rgba(255,255,255,.78);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 560px at 8% -12%, rgba(255,255,255,.95), transparent 62%),
+      radial-gradient(760px 560px at 108% 8%, rgba(147,197,253,.55), transparent 62%),
+      linear-gradient(160deg,#eaf4ff 0%,#dcecff 46%,#f3f9ff 100%);
+    background-attachment:fixed;
+    padding:36px 16px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  .layout{display:grid;grid-template-columns:minmax(300px,0.8fr) minmax(340px,1.2fr);gap:18px;align-items:stretch}
+  .left{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .right{min-width:0}
+  .left .card:last-child{flex:1}
+  h1{
+    font-size:22px;font-weight:650;letter-spacing:.5px;text-align:center;margin:0 0 22px;
+    background:linear-gradient(135deg,#1e5fbf,#4f9cf9);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .card{
+    background:var(--glass);
+    backdrop-filter:blur(20px) saturate(160%);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid var(--glass-line);
+    border-radius:22px;
+    padding:22px 20px;
+    box-shadow:0 10px 34px rgba(30,95,191,.10), inset 0 1px 0 rgba(255,255,255,.65);
+  }
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 10px}
+  .sec-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  input{
+    width:100%;padding:14px 12px;border:1px solid rgba(148,163,184,.35);
+    border-radius:14px;font-size:26px;letter-spacing:12px;text-align:center;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:rgba(255,255,255,.78);color:var(--ink);
+    box-shadow:inset 0 1px 3px rgba(30,95,191,.06);transition:.2s;
+  }
+  input:focus{outline:none;border-color:rgba(47,125,225,.6);box-shadow:0 0 0 4px rgba(47,125,225,.12)}
+  .num-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .num{
+    flex:1 1 0;min-width:52px;height:48px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.85);
+    background:rgba(255,255,255,.7);color:var(--blue-deep);
+    font-size:18px;font-weight:650;cursor:pointer;
+    box-shadow:0 3px 10px rgba(30,95,191,.08);transition:.18s;
+  }
+  .num:hover:not(:disabled):not(.active){transform:translateY(-2px);background:#fff}
+  .num:active:not(:disabled){transform:translateY(0)}
+  .num:disabled{
+    color:#94a3b8;background:rgba(148,163,184,.16);
+    border-color:rgba(148,163,184,.2);box-shadow:none;cursor:not-allowed;opacity:.8;
+  }
+  .num.active,
+  .num.active:hover{
+    background:linear-gradient(135deg,#4f9cf9,#2f7de1);color:#fff;
+    border-color:transparent;box-shadow:0 5px 14px rgba(47,125,225,.32);
+  }
+  .num.active:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btns{display:flex;gap:12px;margin-top:18px}
+  .btn{
+    flex:1;padding:13px 0;border:none;border-radius:14px;
+    font-size:15px;font-weight:650;cursor:pointer;transition:.18s;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#4f9cf9,#2f7de1);color:#fff;
+    box-shadow:0 6px 16px rgba(47,125,225,.28);
+  }
+  .btn-primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.72);color:var(--blue-deep);border:1px solid rgba(47,125,225,.18)}
+  .btn-ghost:hover{background:#fff}
+  .filter-block+.filter-block{margin-top:18px}
+  .filter-title{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 8px}
+  .msg{font-size:12.5px;color:#e11d48;text-align:center;margin-top:10px;min-height:16px}
+  table{width:100%;border-collapse:separate;border-spacing:0;margin-top:4px;font-size:15px;overflow:hidden;border-radius:14px}
+  th,td{padding:11px 8px;text-align:center}
+  thead th{background:rgba(47,125,225,.10);color:var(--blue-deep);font-weight:650;font-size:13px}
+  tbody td{border-top:1px solid rgba(148,163,184,.16)}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.42)}
+  tbody tr:hover{background:rgba(47,125,225,.08)}
+  td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:2px}
+  .empty{text-align:center;color:var(--muted);padding:18px 0;font-size:14px}
+  @media(max-width:760px){
+    .wrap{max-width:520px}
+    .layout{grid-template-columns:1fr;align-items:start;gap:14px}
+    .left{gap:14px}
+    .left .card:last-child{flex:none}
+  }
+  @media(max-width:420px){
+    body{padding:24px 12px 48px}
+    h1{font-size:20px;margin-bottom:18px}
+    .card{padding:18px 14px;border-radius:18px}
+    input{font-size:23px;letter-spacing:9px}
+    .num{height:44px;min-width:44px;font-size:17px;border-radius:12px}
+    .num-row{gap:8px}
+    table{font-size:14px}
+    th,td{padding:9px 4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>两层管道题</h1>
+
+  <div class="layout">
+    <div class="left">
+      <div class="card">
+        <div class="sec-title">最终位置序列</div>
+        <input id="target" type="text" maxlength="4" value="" inputmode="numeric" autocomplete="off">
+        <div class="num-row" id="numRow"></div>
+        <div class="btns">
+          <button class="btn btn-primary" id="calc">计算</button>
+          <button class="btn btn-ghost" id="clear">清空</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="filter-block">
+          <div class="filter-title">第一层首位筛选</div>
+          <div class="num-row" id="topRow"></div>
+        </div>
+        <div class="filter-block">
+          <div class="filter-title">第二层首位筛选</div>
+          <div class="num-row" id="bottomRow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card right">
+      <div id="result"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const input=document.getElementById('target');
+  const numRow=document.getElementById('numRow');
+  const topRow=document.getElementById('topRow');
+  const bottomRow=document.getElementById('bottomRow');
+  const msg=document.getElementById('msg');
+  const result=document.getElementById('result');
+  const DEFAULT_FILTERS=['1','2'];
+  const state={top:new Set(DEFAULT_FILTERS),bottom:new Set(DEFAULT_FILTERS)};
+  let computed=false;
+
+  function perms(arr){
+    if(arr.length<=1) return [arr];
+    const out=[];
+    arr.forEach((v,i)=>{
+      perms(arr.slice(0,i).concat(arr.slice(i+1))).forEach(p=>out.push([v].concat(p)));
+    });
+    return out;
+  }
+  const ALLP=perms([1,2,3,4]);
+
+  function solve(target){
+    const sols=[];
+    ALLP.forEach(P2=>{
+      const P1=[0,0,0,0];
+      for(let i=0;i<4;i++) P1[P2[i]-1]=target[i];
+      sols.push({p1:P1.join(''),p2:P2.join('')});
+    });
+    return sols.sort((a,b)=>a.p1===b.p1?a.p2.localeCompare(b.p2):a.p1.localeCompare(b.p1));
+  }
+
+  function makeButtons(row,onclick){
+    [1,2,3,4].forEach(d=>{
+      const b=document.createElement('button');
+      b.className='num';
+      b.type='button';
+      b.textContent=String(d);
+      b.dataset.d=String(d);
+      b.onclick=()=>onclick(String(d));
+      row.appendChild(b);
+    });
+  }
+
+  function usedDigits(){
+    return new Set(input.value.split('').filter(c=>c>='1'&&c<='4'));
+  }
+
+  function syncNumberButtons(){
+    const used=usedDigits();
+    const full=input.value.length>=4;
+    Array.from(numRow.children).forEach(b=>{
+      const isUsed=used.has(b.dataset.d);
+      b.classList.toggle('used',isUsed);
+      b.disabled=isUsed||full;
+      b.title=isUsed?'已使用':'点击填入';
+    });
+  }
+
+  function syncFilterButtons(){
+    [['top',topRow],['bottom',bottomRow]].forEach(([key,row])=>{
+      Array.from(row.children).forEach(b=>{
+        const on=state[key].has(b.dataset.d);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    });
+  }
+
+  function refreshResult(){
+    const raw=input.value.trim();
+    if(!/^[1-4]{4}$/.test(raw)||new Set(raw.split('')).size!==4){
+      msg.textContent=raw?'请输入 1-4 不重复的 4 位数字':'';
+      result.innerHTML='';
+      return;
+    }
+    msg.textContent='';
+    let sols=solve(raw.split('').map(Number));
+    if(state.top.size) sols=sols.filter(s=>state.top.has(s.p1[0]));
+    if(state.bottom.size) sols=sols.filter(s=>state.bottom.has(s.p2[0]));
+    if(!sols.length){ result.innerHTML='<div class="empty">无匹配结果</div>'; return; }
+    let html='<table><thead><tr><th colspan="2">可能情况（'+sols.length+'种）</th></tr>'+
+             '<tr><th>第一层</th><th>第二层</th></tr></thead><tbody>';
+    sols.forEach(s=>{ html+='<tr><td>'+s.p1+'</td><td>'+s.p2+'</td></tr>'; });
+    result.innerHTML=html+'</tbody></table>';
+  }
+
+  makeButtons(numRow,d=>{
+    if(input.value.length>=4||usedDigits().has(d)) return;
+    input.value+=d;
+    syncNumberButtons();
+    if(computed) refreshResult();
+  });
+
+  makeButtons(topRow,d=>{
+    if(state.top.has(d)) state.top.delete(d); else state.top.add(d);
+    syncFilterButtons();
+    if(computed) refreshResult();
+  });
+
+  makeButtons(bottomRow,d=>{
+    if(state.bottom.has(d)) state.bottom.delete(d); else state.bottom.add(d);
+    syncFilterButtons();
+    if(computed) refreshResult();
+  });
+
+  document.getElementById('calc').onclick=()=>{ computed=true; refreshResult(); };
+  document.getElementById('clear').onclick=()=>{
+    input.value='';
+    computed=false;
+    msg.textContent='';
+    result.innerHTML='';
+    state.top=new Set(DEFAULT_FILTERS);
+    state.bottom=new Set(DEFAULT_FILTERS);
+    syncNumberButtons();
+    syncFilterButtons();
+    input.focus();
+  };
+  input.oninput=()=>{
+    syncNumberButtons();
+    if(computed) refreshResult();
+  };
+  input.onkeydown=e=>{ if(e.key==='Enter'){ computed=true; refreshResult(); } };
+
+  syncNumberButtons();
+  syncFilterButtons();
+})();
+</script>
+</body>
+</html>
